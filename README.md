@@ -56,7 +56,7 @@ A `SEQUENCE` is encoded as an ordinary Java class. Java Reflection API `Class.ge
 
 A `CHOICE` is encoded as an ordinary Java class as well, with exactly one field in the class being non-null, corresponding to the element present.
 
-A `SEQUENCE OF` is encoded as `List<T>`. Java type erasure in generics results in the type being lost at run-time if there is no object, so decoding will not work for generics (encoding is fine). So the class have to be non-generic and extend `List<T>`. GSON allows generic classes by using extra parameters. Scala also solved this issue, using Manifests and implicit parameters. For this library, just making a non-generic wrapper class with a concrete type for `List` is good enough. To make instantiation of abstract `List<T>` easier, there is `Asn1SequenceOF<T>` (it was not possible to extend, for example, `ArrayList<T>` directly). 
+A `SEQUENCE OF` is encoded as `List<T>`. Java type erasure in generics results in the type being lost at run-time if there is no object, so decoding will not work for generics (encoding is fine). So the class have to be non-generic and extend `List<T>`. GSON allows generic classes by using extra parameters. Scala also solved this issue, using Manifests and implicit parameters. For this library, just making a non-generic wrapper class with a concrete type for `List` is good enough. To make instantiation of abstract `List<T>` easier, there is `Asn1SequenceOf<T>` (it was not possible to extend, for example, `ArrayList<T>` directly).
 
 `OCTET STRING` is just a `SEQUENCE OF byte`. `BIT STRING` is a `SEQUENCE OF boolean`. `ENUMERATED` is an enum.
 
@@ -117,7 +117,7 @@ Corresponding Java code:
 
 ```java
 @Sequence
-public static class PersonenelRecord {
+public class PersonnelRecord {
   Name name;
   EmployeeNumber number;
   @RestrictedString(CharacterRestriction.VisibleString)
@@ -126,11 +126,11 @@ public static class PersonenelRecord {
   Name nameOfSpouse;
   @Asn1Optional SequenceOfChildInformation sequenceOfChildInformation = new SequenceOfChildInformation();
 
-  public PersonenelRecord() {
+  public PersonnelRecord() {
   this(new Name(), new EmployeeNumber(), "", new Date(), new Name(), new SequenceOfChildInformation());
   }
 
-  public PersonenelRecord(
+  public PersonnelRecord(
     Name name,
     EmployeeNumber number,
     String title,
@@ -148,7 +148,7 @@ public static class PersonenelRecord {
 }
 
 @Sequence
-public static class Name {
+public class Name {
   @RestrictedString(CharacterRestriction.VisibleString)
   String givenName;
   @RestrictedString(CharacterRestriction.VisibleString)
@@ -164,20 +164,20 @@ public static class Name {
   }
 }
 
-public static class EmployeeNumber extends Asn1BigInteger {
+public class EmployeeNumber extends Asn1BigInteger {
   public EmployeeNumber() { this(0); }
   public EmployeeNumber(long value) { this(BigInteger.valueOf(value)); }
   public EmployeeNumber(BigInteger value) { super(value); }
 }
 
 @RestrictedString(CharacterRestriction.VisibleString)
-public static class Date extends Asn1String {
+public class Date extends Asn1String {
   public Date() { this(""); }
   public Date(String value) { super(value); }
 }
 
 @Sequence
-public static class ChildInformation {
+public class ChildInformation {
   Name name;
   Date dateOfBirth;
 
@@ -188,7 +188,7 @@ public static class ChildInformation {
   }
 }
 
-public static class SequenceOfChildInformation extends Asn1SequenceOf<ChildInformation> {
+public class SequenceOfChildInformation extends Asn1SequenceOf<ChildInformation> {
   public SequenceOfChildInformation() { super(); }
   public SequenceOfChildInformation(Collection<ChildInformation> coll) { super(coll); }
 }
@@ -197,7 +197,7 @@ public static class SequenceOfChildInformation extends Asn1SequenceOf<ChildInfor
 And the use of those classes:
 
 ```java
-PersonenelRecord record = new PersonenelRecord(
+PersonnelRecord record = new PersonnelRecord(
   new Name(
   "John",
   "P",
@@ -269,7 +269,7 @@ Java classes:
 
 ```java
 @Sequence
-public static class PersonenelRecord {
+public class PersonnelRecord {
   Name name;
   EmployeeNumber number;
   @RestrictedString(CharacterRestriction.VisibleString)
@@ -278,11 +278,11 @@ public static class PersonenelRecord {
   Name nameOfSpouse;
   @Asn1Optional SequenceOfChildInformation sequenceOfChildInformation = new SequenceOfChildInformation();
 
-  public PersonenelRecord() {
+  public PersonnelRecord() {
     this(new Name(), new EmployeeNumber(), "", new Date(), new Name(), new SequenceOfChildInformation());
   }
 
-  public PersonenelRecord(
+  public PersonnelRecord(
       Name name,
       EmployeeNumber number,
       String title,
@@ -300,7 +300,7 @@ public static class PersonenelRecord {
 }
 
 @Sequence
-public static class Name {
+public class Name {
   NameString givenName;
   @FixedSize(1)
   NameString initial;
@@ -317,7 +317,7 @@ public static class Name {
 //"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-."
 @RestrictedString(value = CharacterRestriction.VisibleString, alphabet = NameString.NameStringAlphabet.class)
 @SizeRange(minValue = 1, maxValue = 64)
-public static class NameString extends Asn1String {
+public class NameString extends Asn1String {
   public NameString() { this(""); }
   public NameString(String value) { super(value); }
 
@@ -330,7 +330,7 @@ public static class NameString extends Asn1String {
   }
 }
 
-public static class EmployeeNumber extends Asn1BigInteger {
+public class EmployeeNumber extends Asn1BigInteger {
   public EmployeeNumber() { this(0); }
   public EmployeeNumber(long value) { this(BigInteger.valueOf(value)); }
   public EmployeeNumber(BigInteger value) { super(value); }
@@ -338,7 +338,7 @@ public static class EmployeeNumber extends Asn1BigInteger {
 
 @RestrictedString(value = CharacterRestriction.VisibleString, alphabet = Date.DateAlphabet.class)
 @FixedSize(8)
-public static class Date extends Asn1String {
+public class Date extends Asn1String {
   public Date() { this(""); }
   public Date(String value) { super(value); }
   public static class DateAlphabet extends Alphabet {
@@ -350,7 +350,7 @@ public static class Date extends Asn1String {
 }
 
 @Sequence
-public static class ChildInformation {
+public class ChildInformation {
   Name name;
   Date dateOfBirth;
 
@@ -361,7 +361,7 @@ public static class ChildInformation {
   }
 }
 
-public static class SequenceOfChildInformation extends Asn1SequenceOf<ChildInformation> {
+public class SequenceOfChildInformation extends Asn1SequenceOf<ChildInformation> {
   public SequenceOfChildInformation() { super(); }
   public SequenceOfChildInformation(Collection<ChildInformation> coll) { super(coll); }
 }
@@ -370,7 +370,7 @@ public static class SequenceOfChildInformation extends Asn1SequenceOf<ChildInfor
 And example object instantiation:
 
 ```java
-PersonenelRecord record = new PersonenelRecord(
+PersonnelRecord record = new PersonnelRecord(
   new Name(
     new NameString("John"),
     new NameString("P"),
@@ -451,7 +451,7 @@ Corresponding Java code:
 ```java
 @Sequence
 @HasExtensionMarker
-public static class PersonenelRecord {
+public class PersonnelRecord {
   Name name;
   EmployeeNumber number;
   @RestrictedString(CharacterRestriction.VisibleString)
@@ -460,11 +460,11 @@ public static class PersonenelRecord {
   Name nameOfSpouse;
   @Asn1Optional SequenceOfChildInformation sequenceOfChildInformation;
 
-  public PersonenelRecord() {
+  public PersonnelRecord() {
     this(new Name(), new EmployeeNumber(), "", new Date(), new Name(), new SequenceOfChildInformation());
   }
 
-  public PersonenelRecord(
+  public PersonnelRecord(
       Name name,
       EmployeeNumber number,
       String title,
@@ -483,7 +483,7 @@ public static class PersonenelRecord {
 
 @Sequence
 @HasExtensionMarker
-public static class Name {
+public class Name {
   NameString givenName;
   @FixedSize(1)
   NameString initial;
@@ -500,7 +500,7 @@ public static class Name {
 //"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-."
 @RestrictedString(value = CharacterRestriction.VisibleString, alphabet = NameString.NameStringAlphabet.class)
 @SizeRange(minValue = 1, maxValue = 64, hasExtensionMarker = true)
-public static class NameString extends Asn1String {
+public class NameString extends Asn1String {
   public NameString() { this(""); }
   public NameString(String value) { super(value); }
 
@@ -514,14 +514,14 @@ public static class NameString extends Asn1String {
 }
 
 @IntRange(minValue = 0, maxValue = 9999, hasExtensionMarker = true)
-public static class EmployeeNumber extends Asn1Integer {
+public class EmployeeNumber extends Asn1Integer {
   public EmployeeNumber() { this(0); }
   public EmployeeNumber(long value) { super(value); }
 }
 
 @RestrictedString(value = CharacterRestriction.VisibleString, alphabet = Date.DateAlphabet.class)
 @SizeRange(minValue = 8, maxValue = 8, hasExtensionMarker = true)
-public static class Date extends Asn1String {
+public class Date extends Asn1String {
   public Date() { this(""); }
   public Date(String value) { super(value); }
   public static class DateAlphabet extends Alphabet {
@@ -534,7 +534,7 @@ public static class Date extends Asn1String {
 
 @Sequence
 @HasExtensionMarker
-public static class ChildInformation {
+public class ChildInformation {
   Name name;
   Date dateOfBirth;
 
@@ -553,7 +553,7 @@ public static class ChildInformation {
   }
 }
 
-public static enum Sex {
+public enum Sex {
   male(1),
   female(2),
   unknown(3);
@@ -564,7 +564,7 @@ public static enum Sex {
 }
 
 @SizeRange(minValue=2, maxValue=2, hasExtensionMarker=true)
-public static class SequenceOfChildInformation extends Asn1SequenceOf<ChildInformation> {
+public class SequenceOfChildInformation extends Asn1SequenceOf<ChildInformation> {
   public SequenceOfChildInformation() { super(); }
   public SequenceOfChildInformation(Collection<ChildInformation> coll) { super(coll); }
 }
@@ -573,7 +573,7 @@ public static class SequenceOfChildInformation extends Asn1SequenceOf<ChildInfor
 And example instantiation code:
 
 ```java
-PersonenelRecord record = new PersonenelRecord(
+PersonnelRecord record = new PersonnelRecord(
   new Name(
     new NameString("John"),
     new NameString("P"),
