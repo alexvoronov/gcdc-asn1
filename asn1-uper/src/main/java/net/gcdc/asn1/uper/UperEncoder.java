@@ -83,11 +83,23 @@ public final class UperEncoder {
     public static <T> DecodeRes<T> decodeNonStrict(byte[] bytes, Class<T> classOfT) throws IllegalArgumentException,
             UnsupportedOperationException {
         BitBuffer bitQueue = bitBufferFromBinaryString(binaryStringFromBytes(bytes));
-        return new DecodeRes<T>(
-                decode2(bitQueue, classOfT, new Annotation[] {}),
-                bitQueue.remaining());
+        T result = decode2(bitQueue, classOfT, new Annotation[] {});
+        int remaining = bitQueue.remaining();
+        if (!isPaddingZero(bitQueue, remaining)) {
+            throw new IllegalArgumentException("Non-zero padding bits detected after decoding " + classOfT);
+        }
+        return new DecodeRes<T>(result, remaining);
     }
 
+    private static boolean isPaddingZero(BitBuffer bits, int remaining) {
+        int numPadBits = remaining % 8;
+        for (int i = 0; i < numPadBits; i++) {
+            if (bits.get()) {
+                return false;
+            }
+        }
+        return true;
+    }
 
     static <T> void encode2(BitBuffer bitbuffer, T obj, Annotation[] extraAnnotations) throws Asn1EncodingException {
         for (Encoder e : encoders) {
