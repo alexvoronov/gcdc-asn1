@@ -55,4 +55,9 @@ public final class UperDecoderExceptionTest {
         fail ("there should be exception");
     }
 
+    @Test (expected = IllegalArgumentException.class)
+    public void testNonZeroPadding() {
+        byte[] data = new byte[] {0x05, 0x05, 0x01};
+        UperEncoder.decode(data, PduWithIntegers.class);
+    }
 }

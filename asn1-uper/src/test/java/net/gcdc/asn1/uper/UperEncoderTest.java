@@ -5,6 +5,9 @@ import static org.junit.Assert.fail;
 
 import org.junit.Test;
 
+import net.gcdc.asn1.uper.UperDecoderExceptionTest.PduWithIntegers;
+import net.gcdc.asn1.uper.UperEncoder.DecodeRes;
+
 public class UperEncoderTest {
 
     @Test public void testBin() {
@@ -22,5 +25,12 @@ public class UperEncoderTest {
         String hexString = "AAB";
         UperEncoder.bytesFromHexString(hexString);
         fail("Expected exception.");
+    }
+
+    @Test
+    public void testRemainingBits() {
+        byte[] data = new byte[] {0x05, 0x05, 0x00};
+        DecodeRes<PduWithIntegers> res = UperEncoder.decodeNonStrict(data, PduWithIntegers.class);
+        assertEquals(6, res.numBitsRemaining);
     }
 }
